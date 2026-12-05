@@ -2,10 +2,12 @@ name = "artificialfreedom"
 compatibility_date = "2024-12-01"
 pages_build_output_dir = "."
 
-[[d1_databases]]
-binding = "DB"
-database_name = "artificialfreedom-db"
-database_id = "" # fill after: wrangler d1 create artificialfreedom-db
+# D1 database — uncomment after running: wrangler d1 create artificialfreedom-db
+# Then paste the database_id from the output.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "artificialfreedom-db"
+# database_id = ""
 
 [vars]
 SITE_URL = "https://artificialfreedom.com"

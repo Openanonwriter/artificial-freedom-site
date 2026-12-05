@@ -1,6 +1,6 @@
 import { getUser } from "./_shared.js";
 
-const PUBLIC = ["/api/auth/login", "/api/auth/verify", "/api/billing/webhook"];
+const PUBLIC = ["/api/auth/login", "/api/auth/verify"];
 
 export async function onRequest(context) {
   const { request, env, next } = context;
