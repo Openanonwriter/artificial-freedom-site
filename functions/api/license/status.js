@@ -5,16 +5,21 @@ export async function onRequestGet(context) {
   const user = await getUser(env.DB, request);
   if (!user) return json({ error: "Unauthorized" }, 401);
 
-  const license = await env.DB.prepare(
+  const licenses = await env.DB.prepare(
     `SELECT license_key, plan, status, machine_id, activated_at, expires_at
      FROM licenses WHERE user_id = ?
-     ORDER BY created_at DESC LIMIT 1`
+     ORDER BY created_at DESC`
   )
     .bind(user.id)
-    .first();
+    .all();
+
+  const all = licenses.results || [];
+  const used = all.filter((l) => l.machine_id).length;
 
   return json({
     email: user.email,
-    license: license || null,
+    total: all.length,
+    used,
+    licenses: all,
   });
 }

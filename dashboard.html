@@ -25,15 +25,18 @@
     .dash-nav .btn-logout:hover { color: var(--text); border-color: var(--text-dim); }
 
     .dash { max-width: 720px; margin: 0 auto; padding: 96px 24px 60px; }
-    .dash h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 32px; }
+    .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+    .dash h1 { font-size: 1.8rem; font-weight: 800; margin: 0; }
+    .refresh-info { font-size: 0.75rem; color: var(--text-dim); }
+    .refresh-info .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 4px; vertical-align: middle; }
 
     .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
     .card-label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
-    .card-value { font-size: 1.4rem; font-weight: 700; }
+    .card-value { font-size: 1.6rem; font-weight: 700; }
     .card-value.active { color: var(--green); }
     .card-value.inactive { color: var(--text-dim); }
-    .card-value.warn { color: var(--yellow); }
+    .card-sub { font-size: 0.8rem; color: var(--text-dim); margin-top: 4px; }
 
     .panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
@@ -42,61 +45,60 @@
     .panel h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
     .panel .panel-desc { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 20px; }
 
-    .license-key-box {
-      display: flex; align-items: center; gap: 10px;
+    .license-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .license-item {
       background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px 18px; margin-bottom: 16px;
+      padding: 16px 18px;
     }
+    .license-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .license-key {
-      flex: 1; font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-      font-size: 1.05rem; letter-spacing: 0.04em; word-break: break-all;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 1rem; letter-spacing: 0.04em;
       color: var(--accent-light); user-select: all;
     }
+    .license-actions { display: flex; align-items: center; gap: 8px; }
     .copy-btn {
       background: var(--accent-glow); border: 1px solid rgba(99, 102, 241, 0.3);
-      color: var(--accent-light); padding: 8px 16px; border-radius: 6px;
-      font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit;
-      white-space: nowrap; transition: all 0.2s;
+      color: var(--accent-light); padding: 5px 12px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: all 0.2s;
     }
     .copy-btn:hover { background: rgba(99, 102, 241, 0.25); }
     .copy-btn.copied { background: rgba(52, 211, 153, 0.15); color: var(--green); border-color: rgba(52, 211, 153, 0.3); }
 
+    .license-details { display: flex; gap: 24px; flex-wrap: wrap; }
+    .license-detail { font-size: 0.8rem; }
+    .license-detail .label { color: var(--text-dim); }
+    .license-detail .value { color: var(--text); font-weight: 500; }
+
     .badge {
       display: inline-block; padding: 2px 10px; border-radius: 12px;
-      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
     }
     .badge-active { background: rgba(52, 211, 153, 0.15); color: var(--green); }
     .badge-inactive { background: rgba(136, 136, 160, 0.15); color: var(--text-dim); }
     .badge-suspended { background: rgba(251, 191, 36, 0.15); color: var(--yellow); }
     .badge-lapsed { background: rgba(248, 113, 113, 0.15); color: var(--red); }
 
-    .detail-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; }
-    .detail-row + .detail-row { border-top: 1px solid var(--border); }
-    .detail-label { color: var(--text-dim); font-size: 0.9rem; }
-    .detail-value { font-weight: 600; font-size: 0.9rem; }
-
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-dim); }
     .empty-state h3 { color: var(--text); margin-bottom: 8px; }
     .empty-state p { font-size: 0.9rem; line-height: 1.6; }
 
-    .loading-skeleton { background: var(--border); border-radius: 4px; height: 1.2em; width: 60%; animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-
     .instructions {
       background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 20px; margin-top: 16px;
+      padding: 20px; margin-top: 20px;
     }
     .instructions h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; }
     .instructions ol { padding-left: 20px; color: var(--text-dim); font-size: 0.85rem; line-height: 1.8; }
-    .instructions code {
-      background: rgba(99, 102, 241, 0.1); color: var(--accent-light);
-      padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;
-    }
+
+    .loading-skeleton { background: var(--border); border-radius: 4px; height: 1.2em; width: 60%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
     @media (max-width: 640px) {
       .cards { grid-template-columns: 1fr; }
-      .license-key-box { flex-direction: column; align-items: stretch; }
-      .copy-btn { text-align: center; }
+      .license-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .license-details { flex-direction: column; gap: 8px; }
     }
   </style>
 </head>
@@ -117,27 +119,43 @@
   </nav>
 
   <div class="dash">
-    <h1>Dashboard</h1>
+    <div class="dash-header">
+      <h1>Dashboard</h1>
+      <div class="refresh-info"><span class="dot"></span>Updates every 5 min &middot; <span id="last-updated">loading</span></div>
+    </div>
 
     <div class="cards">
       <div class="card">
-        <div class="card-label">Status</div>
-        <div class="card-value" id="license-status"><div class="loading-skeleton"></div></div>
+        <div class="card-label">Total Licenses</div>
+        <div class="card-value" id="total-count"><div class="loading-skeleton"></div></div>
       </div>
       <div class="card">
-        <div class="card-label">Plan</div>
-        <div class="card-value" id="plan-name"><div class="loading-skeleton"></div></div>
+        <div class="card-label">Used</div>
+        <div class="card-value" id="used-count"><div class="loading-skeleton"></div></div>
+        <div class="card-sub" id="used-sub"></div>
       </div>
       <div class="card">
-        <div class="card-label">Expires</div>
-        <div class="card-value" id="expires-at"><div class="loading-skeleton"></div></div>
+        <div class="card-label">Available</div>
+        <div class="card-value" id="available-count"><div class="loading-skeleton"></div></div>
       </div>
     </div>
 
     <div id="license-panel"></div>
+
+    <div class="instructions">
+      <h3>How to activate RCA Link</h3>
+      <ol>
+        <li>Copy a license key above</li>
+        <li>Open the RCA Link app on your machine</li>
+        <li>Go to <strong>Settings</strong> &rarr; <strong>License</strong></li>
+        <li>Paste the key and click <strong>Activate</strong></li>
+      </ol>
+    </div>
   </div>
 
   <script>
+    const REFRESH_MS = 5 * 60 * 1000;
+
     async function load() {
       try {
         const res = await fetch('/api/license/status');
@@ -145,63 +163,62 @@
         const data = await res.json();
 
         document.getElementById('user-email').textContent = data.email;
+        document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();
 
-        const license = data.license;
+        document.getElementById('total-count').textContent = data.total;
+        document.getElementById('total-count').className = 'card-value';
 
-        if (license) {
-          const statusEl = document.getElementById('license-status');
-          const label = license.status.charAt(0).toUpperCase() + license.status.slice(1);
-          statusEl.textContent = label;
-          statusEl.className = 'card-value ' + ({active:'active', inactive:'inactive', suspended:'warn', lapsed:'warn'}[license.status] || 'inactive');
+        document.getElementById('used-count').textContent = data.used;
+        document.getElementById('used-count').className = 'card-value' + (data.used > 0 ? ' active' : '');
+        document.getElementById('used-sub').textContent = data.total > 0 ? `${Math.round((data.used / data.total) * 100)}% of total` : '';
 
-          document.getElementById('plan-name').textContent = (license.plan || 'Alpha').charAt(0).toUpperCase() + (license.plan || 'alpha').slice(1);
-          document.getElementById('expires-at').textContent = license.expires_at ? new Date(license.expires_at).toLocaleDateString() : 'Never';
+        const available = data.total - data.used;
+        document.getElementById('available-count').textContent = available;
+        document.getElementById('available-count').className = 'card-value' + (available > 0 ? '' : ' inactive');
 
-          document.getElementById('license-panel').innerHTML = `
+        const panel = document.getElementById('license-panel');
+
+        if (data.licenses.length > 0) {
+          panel.innerHTML = `
             <div class="panel">
-              <h2>Your License Key</h2>
-              <p class="panel-desc">Copy this key and enter it in RCA Link to activate your installation.</p>
-              <div class="license-key-box">
-                <span class="license-key" id="key-text">${license.license_key}</span>
-                <button class="copy-btn" id="copy-btn" onclick="copyKey()">Copy</button>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Status</span>
-                <span class="detail-value"><span class="badge badge-${license.status}">${label}</span></span>
-              </div>
-              ${license.machine_id ? `<div class="detail-row">
-                <span class="detail-label">Machine</span>
-                <span class="detail-value">${license.machine_id}</span>
-              </div>` : ''}
-              <div class="detail-row">
-                <span class="detail-label">Activated</span>
-                <span class="detail-value">${license.activated_at ? new Date(license.activated_at).toLocaleDateString() : 'Not yet'}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Expires</span>
-                <span class="detail-value">${license.expires_at ? new Date(license.expires_at).toLocaleDateString() : 'Never'}</span>
-              </div>
-              <div class="instructions">
-                <h3>How to activate RCA Link</h3>
-                <ol>
-                  <li>Copy the license key above</li>
-                  <li>Open the RCA Link app on your machine</li>
-                  <li>Go to <strong>Settings</strong> &rarr; <strong>License</strong></li>
-                  <li>Paste the key and click <strong>Activate</strong></li>
-                </ol>
+              <h2>License Keys</h2>
+              <p class="panel-desc">Copy a key and enter it in RCA Link to activate.</p>
+              <div class="license-list">
+                ${data.licenses.map((l, i) => {
+                  const statusLabel = l.status.charAt(0).toUpperCase() + l.status.slice(1);
+                  return `
+                  <div class="license-item">
+                    <div class="license-top">
+                      <span class="license-key">${l.license_key}</span>
+                      <div class="license-actions">
+                        <span class="badge badge-${l.status}">${statusLabel}</span>
+                        <button class="copy-btn" onclick="copyKey(this, '${l.license_key}')">Copy</button>
+                      </div>
+                    </div>
+                    <div class="license-details">
+                      <div class="license-detail">
+                        <span class="label">Machine: </span>
+                        <span class="value">${l.machine_id || 'Not activated'}</span>
+                      </div>
+                      <div class="license-detail">
+                        <span class="label">Activated: </span>
+                        <span class="value">${l.activated_at ? new Date(l.activated_at).toLocaleDateString() : '-'}</span>
+                      </div>
+                      <div class="license-detail">
+                        <span class="label">Expires: </span>
+                        <span class="value">${l.expires_at ? new Date(l.expires_at).toLocaleDateString() : 'Never'}</span>
+                      </div>
+                    </div>
+                  </div>`;
+                }).join('')}
               </div>
             </div>`;
         } else {
-          document.getElementById('license-status').textContent = 'None';
-          document.getElementById('license-status').className = 'card-value inactive';
-          document.getElementById('plan-name').textContent = '-';
-          document.getElementById('expires-at').textContent = '-';
-
-          document.getElementById('license-panel').innerHTML = `
+          panel.innerHTML = `
             <div class="panel">
               <div class="empty-state">
-                <h3>No license yet</h3>
-                <p>Your account doesn't have a license assigned yet.<br>If you've requested alpha access, we'll set one up and notify you by email.</p>
+                <h3>No licenses yet</h3>
+                <p>Your account doesn't have any licenses assigned yet.<br>If you've requested alpha access, we'll set one up and notify you by email.</p>
               </div>
             </div>`;
         }
@@ -210,10 +227,8 @@
       }
     }
 
-    function copyKey() {
-      const key = document.getElementById('key-text').textContent;
+    function copyKey(btn, key) {
       navigator.clipboard.writeText(key).then(() => {
-        const btn = document.getElementById('copy-btn');
         btn.textContent = 'Copied!';
         btn.classList.add('copied');
         setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
@@ -221,6 +236,7 @@
     }
 
     load();
+    setInterval(load, REFRESH_MS);
   </script>
 </body>
 </html>
