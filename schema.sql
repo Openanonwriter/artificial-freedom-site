@@ -24,29 +24,16 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS licenses (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER REFERENCES users(id),
-  activation_code TEXT UNIQUE NOT NULL,
-  plan TEXT NOT NULL DEFAULT 'starter',
-  status TEXT NOT NULL DEFAULT 'inactive',
+  license_key TEXT UNIQUE NOT NULL,
+  plan TEXT NOT NULL DEFAULT 'alpha',
+  status TEXT NOT NULL DEFAULT 'active',
   machine_id TEXT,
   activated_at TEXT,
   expires_at TEXT,
   created_at TEXT DEFAULT (datetime('now'))
 );
 
-CREATE TABLE IF NOT EXISTS billing (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id),
-  stripe_customer_id TEXT,
-  stripe_subscription_id TEXT,
-  plan TEXT NOT NULL DEFAULT 'starter',
-  status TEXT NOT NULL DEFAULT 'inactive',
-  current_period_end TEXT,
-  created_at TEXT DEFAULT (datetime('now'))
-);
-
 CREATE INDEX idx_magic_links_token ON magic_links(token);
 CREATE INDEX idx_sessions_token ON sessions(token);
 CREATE INDEX idx_licenses_user ON licenses(user_id);
-CREATE INDEX idx_licenses_code ON licenses(activation_code);
-CREATE INDEX idx_billing_user ON billing(user_id);
-CREATE INDEX idx_billing_stripe ON billing(stripe_customer_id);
+CREATE INDEX idx_licenses_key ON licenses(license_key);

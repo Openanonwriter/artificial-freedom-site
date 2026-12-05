@@ -13,6 +13,4 @@ FROM_EMAIL = "login@artificialfreedom.com"
 
 # Set these as secrets (wrangler secret put):
 # RESEND_API_KEY - from resend.com
-# STRIPE_SECRET_KEY - from stripe.com
-# STRIPE_WEBHOOK_SECRET - from stripe webhook endpoint
 # SESSION_SECRET - random 64-char hex string
