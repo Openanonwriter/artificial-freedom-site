@@ -9,6 +9,29 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-alt: #0f0f18;
+      --surface: #161622;
+      --border: #1e1e2e;
+      --text: #e4e4ef;
+      --text-dim: #8888a0;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --radius: 10px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+  <style>
     .login-page {
       min-height: 100vh; display: flex; align-items: center; justify-content: center;
       padding: 24px;
@@ -27,7 +50,13 @@
       outline: none; margin-bottom: 20px;
     }
     .login-box input:focus { border-color: var(--accent); }
-    .login-box .btn { width: 100%; padding: 12px; font-size: 0.95rem; }
+    .login-box .btn {
+      width: 100%; padding: 12px; font-size: 0.95rem;
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+      box-shadow: 0 0 20px var(--accent-glow); transition: background 0.2s;
+    }
+    .login-box .btn:hover { background: var(--accent-light); }
     .login-box .back { display: block; text-align: center; margin-top: 20px; color: var(--text-dim); text-decoration: none; font-size: 0.85rem; }
     .login-box .back:hover { color: var(--text); }
     .sent { display: none; text-align: center; }
