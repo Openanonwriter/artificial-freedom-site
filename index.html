@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artificial Freedom - AI-Powered Root Cause Analysis</title>
+  <meta name="description" content="Artificial Freedom builds RCA Link, the AI-powered incident response and root cause analysis tool for IT teams. Connect to any machine, diagnose in minutes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>&#x26A1;</text></svg>">
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="logo">
+        <svg class="logo-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="2"/>
+          <path d="M9 14l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Artificial Freedom
+      </a>
+      <div class="nav-links">
+        <a href="#product">Product</a>
+        <a href="#features">Features</a>
+        <a href="#security">Security</a>
+        <a href="#alpha" class="btn btn-sm">Join Alpha</a>
+      </div>
+      <button class="mobile-menu" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <div class="alpha-badge">Alpha</div>
+      <h1>AI root cause analysis<br>for every machine you touch</h1>
+      <p class="hero-sub">
+        RCA Link connects an AI to any Windows or Linux box through your RMM.
+        No install, no agent left behind. Diagnose hardware errors, crashes, and failures in minutes instead of hours.
+      </p>
+      <div class="hero-actions">
+        <a href="#alpha" class="btn btn-primary">Request Alpha Access</a>
+        <a href="#product" class="btn btn-ghost">See How It Works</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="terminal-title">rcalink</span>
+        </div>
+        <div class="terminal-body">
+          <div class="line"><span class="prompt">$</span> rcalink agent --token af_3kx9...</div>
+          <div class="line dim">Connecting to relay... connected</div>
+          <div class="line dim">Collecting system report...</div>
+          <div class="line"><span class="accent">Box:</span> DESKTOP-RYZ7 &middot; Windows 11 Pro 26H2</div>
+          <div class="line"><span class="accent">CPU:</span> AMD Ryzen 9 7950X &middot; BIOS 1.0.0.B</div>
+          <div class="line"><span class="accent">Health:</span> <span class="warn">62/100</span> &mdash; 3 problems found</div>
+          <div class="line"><span class="err">WHEA:</span> Corrected machine check on CPU 4 (12 events)</div>
+          <div class="line"><span class="err">Crash:</span> IRQL_NOT_LESS_OR_EQUAL &middot; 2 bugchecks in 7 days</div>
+          <div class="line"><span class="warn">Disk:</span> C:\ 91% full &middot; 18 GB free</div>
+          <div class="line dim">AI assessment recorded. Report saved.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="product" class="section">
+    <div class="container">
+      <h2>How RCA Link works</h2>
+      <p class="section-sub">Three pieces. One diagnosis. Nothing left behind.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Mint a token</h3>
+          <p>From the live window or your AI chat, create a one-time token. It generates the exact command for your RMM&mdash;Windows, Linux, or macOS.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Run on the box</h3>
+          <p>Your RMM drops a single binary and runs it as SYSTEM or root. The agent dials out to your relay&mdash;no inbound ports, no install, no persistence.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>AI diagnoses</h3>
+          <p>The AI reads hardware errors, crashes, event logs, drivers, and storage health. It records a scored assessment and a plain-text report ready for your ticket.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Clean exit</h3>
+          <p>When the session ends, the agent removes its temp folder and deletes its own binary. Nothing is installed. Nothing is left.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section section-alt">
+    <div class="container">
+      <h2>Built for real incident response</h2>
+      <p class="section-sub">Every feature exists because a technician needed it on a real box.</p>
+      <div class="features-grid">
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-3.5-6.5l-2.8 2.8m-5.4 5.4l-2.8 2.8m0-11l2.8 2.8m5.4 5.4l2.8 2.8"/></svg>
+          </div>
+          <h3>Instant connect report</h3>
+          <p>The moment a box connects, RCA Link collects hardware, OS, storage, battery, activation and known problems&mdash;before anyone asks a question.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+          </div>
+          <h3>Live window</h3>
+          <p>The technician sees every tool call, every script, every file transfer. Full visibility. End a session, copy a command, or send a problem to the AI with one click.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Hardware error decode</h3>
+          <p>WHEA, MCE, EDAC, AER, kernel panics, bugchecks, dump headers&mdash;parsed and grouped. The AI drills into the ones that matter.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <h3>Tool library</h3>
+          <p>Your own trusted programs&mdash;SHA-256 checked, sent to the box on demand, run in a temp folder, gone when the session ends. One call replaces twenty.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <h3>Fleet runs</h3>
+          <p>Run one diagnostic tool across many boxes in parallel. Per-box JSON results for comparison. Find the pattern across your fleet.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m4-5l5 5 5-5m-5 5V3"/></svg>
+          </div>
+          <h3>Evidence collection</h3>
+          <p>Pull event logs, dumps, and diagnostic bundles back to your machine&mdash;compressed, SHA-256 checked, organized by date and box. Ready for the ticket.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="security" class="section">
+    <div class="container">
+      <h2>Security by design</h2>
+      <p class="section-sub">RCA Link was built for environments where trust is earned, not assumed.</p>
+      <div class="security-grid">
+        <div class="sec-item">
+          <h3>Outbound only</h3>
+          <p>Agents dial out. No inbound port is ever opened on the box being diagnosed.</p>
+        </div>
+        <div class="sec-item">
+          <h3>Double encryption</h3>
+          <p>TLS to your Tailscale Funnel certificate, plus Noise protocol with a one-time PSK. Mutual auth, forward secrecy.</p>
+        </div>
+        <div class="sec-item">
+          <h3>One-time tokens</h3>
+          <p>Tokens expire in 15 minutes and are single-use by default. Used tokens are rejected immediately.</p>
+        </div>
+        <div class="sec-item">
+          <h3>No persistence</h3>
+          <p>The agent removes its temp folder and its own binary when the session ends. Nothing is installed on the box.</p>
+        </div>
+        <div class="sec-item">
+          <h3>Full audit trail</h3>
+          <p>Every tool call, every script, every file transfer is logged on both sides. The technician watches it happen in real time.</p>
+        </div>
+        <div class="sec-item">
+          <h3>Technician in control</h3>
+          <p>Only the technician ends a box session. Scripts that change things are shown for approval. The AI reads; you decide.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="alpha" class="section section-cta">
+    <div class="container">
+      <h2>RCA Link is in alpha</h2>
+      <p class="section-sub">We're working with a small group of IT teams to shape the product. If you spend your days diagnosing hardware failures, crashes, and machines that won't behave&mdash;we'd like to hear from you.</p>
+      <div class="cta-box">
+        <form class="alpha-form" action="https://formspree.io/f/PLACEHOLDER" method="POST">
+          <input type="email" name="email" placeholder="your@email.com" required>
+          <input type="text" name="company" placeholder="Company (optional)">
+          <textarea name="message" rows="3" placeholder="What do you spend the most time diagnosing?"></textarea>
+          <button type="submit" class="btn btn-primary btn-full">Request Access</button>
+        </form>
+        <p class="cta-note">No credit card. No commitment. We'll reach out to set you up.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg class="logo-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="2"/>
+          <path d="M9 14l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Artificial Freedom
+      </div>
+      <div class="footer-links">
+      </div>
+      <p class="footer-copy">&copy; 2026 Artificial Freedom. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelector('.mobile-menu').addEventListener('click', function() {
+      this.classList.toggle('active');
+      document.querySelector('.nav-links').classList.toggle('open');
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth' });
+          document.querySelector('.nav-links').classList.remove('open');
+          document.querySelector('.mobile-menu').classList.remove('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
