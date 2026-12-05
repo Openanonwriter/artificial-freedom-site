@@ -1,6 +1,12 @@
 name = "artificialfreedom"
+main = "src/worker.js"
 compatibility_date = "2024-12-01"
-pages_build_output_dir = "."
+
+[assets]
+directory = "./public"
+html_handling = "drop-trailing-slash"
+not_found_handling = "none"
+binding = "ASSETS"
 
 # D1 database — uncomment after running: wrangler d1 create artificialfreedom-db
 # Then paste the database_id from the output.

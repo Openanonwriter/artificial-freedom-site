@@ -1,0 +1,173 @@
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function randomToken(bytes = 32) {
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cookieHeader(name, value, maxAge) {
+  const parts = [`${name}=${value}`, "Path=/", "HttpOnly", "Secure", "SameSite=Lax"];
+  if (maxAge !== undefined) parts.push(`Max-Age=${maxAge}`);
+  return parts.join("; ");
+}
+
+function parseCookies(header) {
+  const cookies = {};
+  if (!header) return cookies;
+  for (const pair of header.split(";")) {
+    const [k, ...v] = pair.trim().split("=");
+    if (k) cookies[k.trim()] = v.join("=").trim();
+  }
+  return cookies;
+}
+
+async function getUser(db, request) {
+  const cookies = parseCookies(request.headers.get("Cookie"));
+  const token = cookies.session;
+  if (!token) return null;
+  const row = await db
+    .prepare(
+      `SELECT u.id, u.email, u.created_at FROM sessions s
+       JOIN users u ON u.id = s.user_id
+       WHERE s.token = ? AND s.expires_at > datetime('now')`
+    )
+    .bind(token)
+    .first();
+  return row || null;
+}
+
+async function sendMagicLinkEmail(env, email, url) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: env.FROM_EMAIL,
+      to: email,
+      subject: "Sign in to Artificial Freedom",
+      html: `
+        <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
+          <h2 style="color: #111; margin-bottom: 8px;">Sign in to Artificial Freedom</h2>
+          <p style="color: #555; line-height: 1.6;">Click the button below to sign in. This link expires in 15 minutes.</p>
+          <a href="${url}" style="display: inline-block; margin: 24px 0; padding: 12px 32px; background: #6366f1; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600;">Sign In</a>
+          <p style="color: #999; font-size: 13px;">If you didn't request this, you can ignore this email.</p>
+        </div>
+      `,
+    }),
+  });
+  return res.ok;
+}
+
+async function handleLogin(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const { email } = await request.json();
+  if (!email || !email.includes("@")) return json({ error: "Valid email required" }, 400);
+
+  const token = randomToken();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  await env.DB.prepare("INSERT INTO magic_links (email, token, expires_at) VALUES (?, ?, ?)")
+    .bind(email.toLowerCase().trim(), token, expiresAt)
+    .run();
+
+  const url = `${env.SITE_URL}/api/auth/verify?token=${token}`;
+  await sendMagicLinkEmail(env, email, url);
+  return json({ ok: true });
+}
+
+async function handleVerify(request, env) {
+  const url = new URL(request.url);
+  const token = url.searchParams.get("token");
+  if (!token) return new Response("Missing token", { status: 400 });
+
+  const link = await env.DB.prepare(
+    "SELECT * FROM magic_links WHERE token = ? AND used = 0 AND expires_at > datetime('now')"
+  ).bind(token).first();
+
+  if (!link) {
+    return new Response(expiredPage(), { status: 400, headers: { "Content-Type": "text/html" } });
+  }
+
+  await env.DB.prepare("UPDATE magic_links SET used = 1 WHERE id = ?").bind(link.id).run();
+
+  let user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(link.email).first();
+  if (!user) {
+    await env.DB.prepare("INSERT INTO users (email) VALUES (?)").bind(link.email).run();
+    user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(link.email).first();
+  }
+
+  const sessionToken = randomToken();
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  await env.DB.prepare("INSERT INTO sessions (user_id, token, expires_at) VALUES (?, ?, ?)")
+    .bind(user.id, sessionToken, expiresAt)
+    .run();
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: "/dashboard",
+      "Set-Cookie": cookieHeader("session", sessionToken, 30 * 24 * 60 * 60),
+    },
+  });
+}
+
+async function handleLogout(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const cookies = parseCookies(request.headers.get("Cookie"));
+  const token = cookies.session;
+  if (token) {
+    await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+  }
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: "/",
+      "Set-Cookie": cookieHeader("session", "", 0),
+    },
+  });
+}
+
+async function handleLicenseStatus(request, env) {
+  const user = await getUser(env.DB, request);
+  if (!user) return json({ error: "Unauthorized" }, 401);
+
+  const licenses = await env.DB.prepare(
+    `SELECT license_key, plan, status, machine_id, activated_at, expires_at
+     FROM licenses WHERE user_id = ? ORDER BY created_at DESC`
+  ).bind(user.id).all();
+
+  const all = licenses.results || [];
+  const used = all.filter((l) => l.machine_id).length;
+  return json({ email: user.email, total: all.length, used, licenses: all });
+}
+
+function expiredPage() {
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Link Expired</title>
+  <style>body{font-family:Inter,sans-serif;background:#0a0a0f;color:#e4e4ef;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
+  .box{text-align:center;max-width:400px;padding:40px}.box h2{margin-bottom:12px}.box p{color:#8888a0;margin-bottom:24px}
+  a{color:#818cf8;text-decoration:none}</style></head>
+  <body><div class="box"><h2>Link expired</h2><p>This sign-in link has expired or was already used.</p><a href="/login">Request a new one</a></div></body></html>`;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    if (path === "/api/auth/login") return handleLogin(request, env);
+    if (path === "/api/auth/verify") return handleVerify(request, env);
+    if (path === "/api/auth/logout") return handleLogout(request, env);
+    if (path === "/api/license/status") return handleLicenseStatus(request, env);
+
+    if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
+
+    return env.ASSETS.fetch(request);
+  },
+};
