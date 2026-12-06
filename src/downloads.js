@@ -54,11 +54,22 @@ export function pickRelease(releases, pkg) {
 }
 
 export function fileLabel(name) {
+  const z = /-(linux|windows)-(x64|arm64)\.zip$/.exec(name);
+  if (z) return (z[1] === "linux" ? "Linux" : "Windows") + " (" + z[2] + ")";
   if (name === "rcalink-view.exe") return "Windows app (x64)";
   if (name === "rcalink.exe") return "Windows agent and bridge program (x64)";
   const m = /-linux-(x64|arm64)\.(run|tar\.gz)$/.exec(name);
   if (m) return (m[2] === "run" ? "Linux installer" : "Linux archive, for installing by hand") + " (" + m[1] + ")";
   return name;
+}
+
+// One line on what a download holds, for the two zips customers get.
+export function fileAbout(name) {
+  const z = /-(linux|windows)-(x64|arm64)\.zip$/.exec(name);
+  if (!z) return null;
+  return z[1] === "linux"
+    ? "The RCA Link app for Linux with its installer (unzip, then: sh install.sh), and the agent programs for Windows and Linux boxes."
+    : "The RCA Link app for Windows (unzip, then start rcalink-view.exe), and the agent programs for Windows and Linux boxes.";
 }
 
 // "<64 hex>  <name>" lines, as sha256sum writes them.
@@ -75,7 +86,7 @@ export function parseSums(text) {
 export function describe(pkg, release, sums) {
   const files = (release.assets || [])
     .filter((a) => FILE.test(a.name) && !HIDDEN.has(a.name) && a.state === "uploaded")
-    .map((a) => ({ name: a.name, label: fileLabel(a.name), size: a.size, sha256: sums[a.name] || null }))
+    .map((a) => ({ name: a.name, label: fileLabel(a.name), about: fileAbout(a.name), size: a.size, sha256: sums[a.name] || null }))
     .sort((a, b) => a.label.localeCompare(b.label));
   return { package: pkg, build: release.tag_name.slice(("pkg/" + pkg + "/").length), published_at: release.published_at, files };
 }

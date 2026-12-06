@@ -135,6 +135,7 @@
         link.href = "/api/download?package=" + encodeURIComponent(p.package) + "&file=" + encodeURIComponent(f.name);
         link.setAttribute("download", f.name);
         row.append(el("span", "value", f.label), link);
+        if (f.about) details.append(detail("Contains", f.about));
         details.append(detail("File", f.name), detail("Size", size(f.size)));
         if (f.sha256) details.append(detail("SHA-256", f.sha256));
         item.append(row, details);
