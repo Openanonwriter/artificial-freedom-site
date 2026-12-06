@@ -187,13 +187,13 @@
       <h2>RCA Link is in alpha</h2>
       <p class="section-sub">We're working with a small group of IT teams to shape the product. If you spend your days diagnosing hardware failures, crashes, and machines that won't behave&mdash;we'd like to hear from you.</p>
       <div class="cta-box">
-        <form class="alpha-form" action="https://formspree.io/f/PLACEHOLDER" method="POST">
+        <form class="alpha-form" id="alphaForm">
           <input type="email" name="email" placeholder="your@email.com" required>
           <input type="text" name="company" placeholder="Company (optional)">
           <textarea name="message" rows="3" placeholder="What do you spend the most time diagnosing?"></textarea>
-          <button type="submit" class="btn btn-primary btn-full">Request Access</button>
+          <button type="submit" class="btn btn-primary btn-full" id="alphaBtn">Request Access</button>
         </form>
-        <p class="cta-note">No credit card. No commitment. We'll reach out to set you up.</p>
+        <p class="cta-note" id="alphaNote">No credit card. No commitment. We'll reach out to set you up.</p>
       </div>
     </div>
   </section>
@@ -217,6 +217,45 @@
       this.classList.toggle('active');
       document.querySelector('.nav-links').classList.toggle('open');
     });
+
+    const alphaForm = document.getElementById('alphaForm');
+    const alphaBtn = document.getElementById('alphaBtn');
+    const alphaNote = document.getElementById('alphaNote');
+    if (alphaForm) {
+      alphaForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alphaBtn.disabled = true;
+        alphaBtn.textContent = 'Sending…';
+        try {
+          const res = await fetch('/api/alpha/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: alphaForm.email.value,
+              company: alphaForm.company.value,
+              message: alphaForm.message.value,
+            }),
+          });
+          if (res.ok) {
+            alphaForm.reset();
+            alphaBtn.textContent = 'Sent!';
+            alphaNote.textContent = 'Thanks! We’ll be in touch soon.';
+            alphaNote.style.color = 'var(--green)';
+          } else {
+            const data = await res.json().catch(() => ({}));
+            alphaBtn.textContent = 'Request Access';
+            alphaBtn.disabled = false;
+            alphaNote.textContent = data.error || 'Something went wrong. Please try again.';
+            alphaNote.style.color = 'var(--red)';
+          }
+        } catch (_) {
+          alphaBtn.textContent = 'Request Access';
+          alphaBtn.disabled = false;
+          alphaNote.textContent = 'Network error. Please try again.';
+          alphaNote.style.color = 'var(--red)';
+        }
+      });
+    }
 
     document.querySelectorAll('a[href^="#"]').forEach(a => {
       a.addEventListener('click', e => {

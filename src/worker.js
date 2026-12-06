@@ -245,6 +245,45 @@ async function handleDownload(request, env, url) {
   return json({ error: why[res] || "Error" }, res);
 }
 
+async function handleAlphaRequest(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const ct = (request.headers.get("Content-Type") || "").toLowerCase();
+  if (!ct.startsWith("application/json")) return json({ error: "Bad request" }, 400);
+
+  let body;
+  try { body = await request.json(); } catch (_) { return json({ error: "Bad request" }, 400); }
+
+  const email = (body.email || "").trim().toLowerCase();
+  if (!email || !email.includes("@") || email.length > 320) return json({ error: "Valid email required" }, 400);
+
+  const company = (body.company || "").trim().slice(0, 200) || null;
+  const message = (body.message || "").trim().slice(0, 2000) || null;
+  const ip = request.headers.get("CF-Connecting-IP") || null;
+
+  await env.DB.prepare(
+    "INSERT INTO alpha_requests (email, company, message, ip) VALUES (?, ?, ?, ?)"
+  ).bind(email, company, message, ip).run();
+
+  if (env.RESEND_API_KEY) {
+    try {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: env.FROM_EMAIL,
+          to: env.FROM_EMAIL,
+          subject: `Alpha request: ${email}`,
+          html: `<p><b>Email:</b> ${email}</p>`
+            + (company ? `<p><b>Company:</b> ${company}</p>` : "")
+            + (message ? `<p><b>Message:</b> ${message}</p>` : ""),
+        }),
+      });
+    } catch (_) { /* notification is best-effort */ }
+  }
+
+  return json({ ok: true });
+}
+
 function expiredPage() {
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Link Expired</title>
   <style>body{font-family:Inter,sans-serif;background:#0a0a0f;color:#e4e4ef;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
@@ -266,6 +305,7 @@ export default {
     if (path === "/api/license/release-device") return handleReleaseDevice(request, env);
     if (path === "/api/downloads") return handleDownloads(request, env);
     if (path === "/api/download") return handleDownload(request, env, url);
+    if (path === "/api/alpha/request") return handleAlphaRequest(request, env);
 
     if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
 

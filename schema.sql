@@ -48,3 +48,13 @@ CREATE TABLE IF NOT EXISTS package_grants (
   PRIMARY KEY (email, package)
 );
 
+CREATE TABLE IF NOT EXISTS alpha_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  company TEXT,
+  message TEXT,
+  ip TEXT,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_alpha_requests_email ON alpha_requests(email);
