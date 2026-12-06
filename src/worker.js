@@ -253,7 +253,7 @@ async function handleAlphaRequest(request, env) {
   let body;
   try { body = await request.json(); } catch (_) { return json({ error: "Bad request" }, 400); }
 
-  const email = (body.email || "").trim().toLowerCase();
+  const email = (body.email || "").replace(/\s/g, "").toLowerCase();
   if (!email || !email.includes("@") || email.length > 320) return json({ error: "Valid email required" }, 400);
 
   const company = (body.company || "").trim().slice(0, 200) || null;
@@ -271,7 +271,7 @@ async function handleAlphaRequest(request, env) {
         headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: env.FROM_EMAIL,
-          to: env.FROM_EMAIL,
+          to: env.NOTIFY_EMAIL || env.FROM_EMAIL,
           subject: `Alpha request: ${email}`,
           html: `<p><b>Email:</b> ${email}</p>`
             + (company ? `<p><b>Company:</b> ${company}</p>` : "")
