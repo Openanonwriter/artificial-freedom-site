@@ -22,7 +22,6 @@ service = "rcalink-license-portal"
 [vars]
 SITE_URL = "https://artificialfreedom.com"
 FROM_EMAIL = "login@artificialfreedom.com"
-NOTIFY_EMAIL = "notifications@artificialfreedom.com"
 # Downloads: the repository whose releases hold the programs, and which package a license plan gets
 # (product -> plan -> package, "*" = any plan). A customer listed in the table package_grants gets
 # the packages named there instead.
@@ -33,4 +32,5 @@ PACKAGE_RULES = '{"rcalink": {"*": "standard"}}'
 # RESEND_API_KEY - from resend.com
 # SESSION_SECRET - random 64-char hex string
 # PORTAL_SECRET - the same value as in rcalink-license-portal (openssl rand -hex 32)
+# NOTIFY_EMAIL - where alpha request notifications go (your inbox)
 # GITHUB_RELEASES_TOKEN - fine-grained GitHub token, read-only Contents on the RCA Link repository only
