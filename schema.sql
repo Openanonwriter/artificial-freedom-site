@@ -37,3 +37,14 @@ CREATE INDEX idx_magic_links_token ON magic_links(token);
 CREATE INDEX idx_sessions_token ON sessions(token);
 CREATE INDEX idx_licenses_user ON licenses(user_id);
 CREATE INDEX idx_licenses_key ON licenses(license_key);
+
+-- Downloads: a package given to one customer by hand. A customer with rows here gets exactly these
+-- packages; one without gets the package their license plan maps to (PACKAGE_RULES in wrangler.toml).
+CREATE TABLE IF NOT EXISTS package_grants (
+  email TEXT NOT NULL COLLATE NOCASE,
+  package TEXT NOT NULL,
+  note TEXT,
+  created_at TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (email, package)
+);
+

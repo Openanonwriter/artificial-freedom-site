@@ -64,3 +64,31 @@ wrangler secret put PORTAL_SECRET   # the same value as in rcalink-license-porta
 ## Custom domain
 
 In Cloudflare Pages > your project > Custom domains, add `artificialfreedom.com` and `www.artificialfreedom.com`.
+
+### Downloads
+
+Signed-in customers with a license that is active and has not ended get a **Downloads** panel next to their
+activation keys (`src/downloads.js`). The files are GitHub releases of the private RCA Link repository, made by
+its build workflow only when a build is released as a package (tag `pkg/<package>/<build>`): this Worker reads
+them with a read-only token and streams a file to the customer. Nothing is public, and no GitHub address or
+token reaches the browser.
+
+```bash
+wrangler secret put GITHUB_RELEASES_TOKEN   # fine-grained token: read-only Contents on the RCA Link repository only
+wrangler d1 execute artificialfreedom-db --remote --file=schema.sql   # adds the package_grants table
+```
+
+- Which package a customer gets: `PACKAGE_RULES` in `wrangler.toml` maps the license's product and plan to a
+  package name (`"*"` = any plan). To give one customer something else, add rows to `package_grants`; a customer
+  with rows there gets exactly those packages and the plan rule is not used:
+
+  ```bash
+  wrangler d1 execute artificialfreedom-db --remote \
+    --command "INSERT INTO package_grants (email, package, note) VALUES ('person@example.com', 'acme', 'custom build')"
+  ```
+- The newest published release of a package is the one shown. A package nobody has released shows nothing.
+- Routes: `GET /api/downloads` (the list: package, build, files with size and SHA-256),
+  `GET /api/download?package=...&file=...` (one file, checked against the customer's packages again).
+- Not run against the live site, the license server or GitHub yet: the package rules, the choice of release and
+  the refusals were checked with a local script only.
+

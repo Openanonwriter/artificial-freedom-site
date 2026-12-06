@@ -115,6 +115,44 @@
     }
   }
 
+  function size(bytes) {
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+  }
+
+  function renderDownloads(data) {
+    const packages = (data && data.packages) || [];
+    $("downloads-panel").hidden = packages.length === 0;
+    const list = $("downloads");
+    list.replaceChildren();
+    for (const p of packages) {
+      const head = el("div", "license-item"), top = el("div", "license-top");
+      top.append(el("span", "value", "RCA Link · " + p.package), el("span", "badge badge-active", "build " + p.build));
+      head.append(top);
+      list.append(head);
+      for (const f of p.files) {
+        const item = el("div", "license-item"), row = el("div", "license-top"), details = el("div", "license-details");
+        const link = el("a", "copy-btn", "Download");
+        link.href = "/api/download?package=" + encodeURIComponent(p.package) + "&file=" + encodeURIComponent(f.name);
+        link.setAttribute("download", f.name);
+        row.append(el("span", "value", f.label), link);
+        details.append(detail("File", f.name), detail("Size", size(f.size)));
+        if (f.sha256) details.append(detail("SHA-256", f.sha256));
+        item.append(row, details);
+        list.append(item);
+      }
+    }
+  }
+
+  async function loadDownloads() {
+    try {
+      const res = await fetch("/api/downloads", { credentials: "same-origin", cache: "no-store" });
+      if (res.status === 401) return;
+      renderDownloads(await res.json());
+    } catch (_) {
+      renderDownloads(null);
+    }
+  }
+
   async function load() {
     try {
       const res = await fetch("/api/license/status", { credentials: "same-origin", cache: "no-store" });
@@ -150,5 +188,6 @@
   });
 
   load();
-  setInterval(load, REFRESH_MS);
+  loadDownloads();
+  setInterval(() => { load(); loadDownloads(); }, REFRESH_MS);
 })();

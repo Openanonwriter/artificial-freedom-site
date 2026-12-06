@@ -1,3 +1,5 @@
+import { listDownloads, download } from "./downloads.js";
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -214,6 +216,35 @@ async function handleReleaseDevice(request, env) {
   return json({ ok: true });
 }
 
+// The customer's licenses as the license server has them, for deciding what they may download.
+async function licensesOf(env, user) {
+  const { status, data } = await licenseServer(env, "/v1/summary", { email: user.email });
+  if (status === 404 && data.code === "no_customer") return { licenses: [], now: Date.now() / 1000 };
+  if (status !== 200) return null;
+  return { licenses: data.licenses || [], now: data.now || Date.now() / 1000 };
+}
+
+async function handleDownloads(request, env) {
+  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+  const user = await getUser(env.DB, request);
+  if (!user) return json({ error: "Unauthorized" }, 401);
+  const lic = await licensesOf(env, user);
+  if (lic === null) return json({ packages: [], error: "Downloads are unavailable right now." }, 502);
+  return json(await listDownloads(env, user.email, lic.licenses, lic.now));
+}
+
+async function handleDownload(request, env, url) {
+  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+  const user = await getUser(env.DB, request);
+  if (!user) return json({ error: "Unauthorized" }, 401);
+  const lic = await licensesOf(env, user);
+  if (lic === null) return json({ error: "Downloads are unavailable right now." }, 502);
+  const res = await download(env, user.email, lic.licenses, lic.now, url.searchParams.get("package"), url.searchParams.get("file"));
+  if (typeof res !== "number") return res;
+  const why = { 400: "Bad request", 403: "This download is not part of your license.", 404: "Not found", 502: "Downloads are unavailable right now." };
+  return json({ error: why[res] || "Error" }, res);
+}
+
 function expiredPage() {
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Link Expired</title>
   <style>body{font-family:Inter,sans-serif;background:#0a0a0f;color:#e4e4ef;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
@@ -233,6 +264,8 @@ export default {
     if (path === "/api/license/status") return handleLicenseStatus(request, env);
     if (path === "/api/license/activation-key") return handleActivationKey(request, env);
     if (path === "/api/license/release-device") return handleReleaseDevice(request, env);
+    if (path === "/api/downloads") return handleDownloads(request, env);
+    if (path === "/api/download") return handleDownload(request, env, url);
 
     if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
 
