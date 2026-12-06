@@ -1,7 +1,7 @@
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
   });
 }
 
@@ -134,18 +134,84 @@ async function handleLogout(request, env) {
   });
 }
 
+// The license server (the rcalink-license repository) is reached through a service binding to its
+// portal-facing Worker, which has no address of its own. This Worker has signed the customer in and
+// vouches for their e-mail address; the license server limits everything to the customer who has it.
+// No license key is stored or handled here: the dashboard makes a one-time key in the browser and
+// only its hash passes through.
+async function licenseServer(env, path, body) {
+  if (!env.LICENSES || !env.PORTAL_SECRET) {
+    return { status: 503, data: { code: "not_set_up", message: "Licensing is not set up yet." } };
+  }
+  const res = await env.LICENSES.fetch("https://license-server" + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-RCL-Portal-Secret": env.PORTAL_SECRET },
+    body: JSON.stringify(body),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (_) { /* not JSON */ }
+  if (data === null) return { status: 502, data: { code: "server_error", message: "The license server did not answer." } };
+  return { status: res.status, data };
+}
+
+// A change must come from our own dashboard: a custom header (another site cannot send one), JSON,
+// and the browser's own word on where the request came from.
+function fromDashboard(request, env) {
+  if (request.headers.get("X-AF-Dashboard") !== "1") return false;
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json")) return false;
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site && site !== "same-origin") return false;
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(env.SITE_URL).origin && origin !== new URL(request.url).origin) return false;
+  return true;
+}
+
 async function handleLicenseStatus(request, env) {
   const user = await getUser(env.DB, request);
   if (!user) return json({ error: "Unauthorized" }, 401);
 
-  const licenses = await env.DB.prepare(
-    `SELECT license_key, plan, status, machine_id, activated_at, expires_at
-     FROM licenses WHERE user_id = ? ORDER BY created_at DESC`
-  ).bind(user.id).all();
+  const { status, data } = await licenseServer(env, "/v1/summary", { email: user.email });
+  // Signed in, but not (yet) a customer with a license: an empty dashboard, not an error.
+  if (status === 404 && data.code === "no_customer") {
+    return json({ email: user.email, customer: null, total: 0, used: 0, available: 0, licenses: [], devices: [] });
+  }
+  if (status !== 200) return json({ email: user.email, error: data.message || "Licensing is unavailable." }, status === 503 ? 503 : 502);
+  return json({ email: user.email, ...data });
+}
 
-  const all = licenses.results || [];
-  const used = all.filter((l) => l.machine_id).length;
-  return json({ email: user.email, total: all.length, used, licenses: all });
+async function readJson(request) {
+  const text = await request.text();
+  if (text.length > 2048) return null;
+  try { return JSON.parse(text); } catch (_) { return null; }
+}
+
+// Registers the hash of a key the dashboard just made in the browser. The key itself never arrives here.
+async function handleActivationKey(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const user = await getUser(env.DB, request);
+  if (!user) return json({ error: "Unauthorized" }, 401);
+  if (!fromDashboard(request, env)) return json({ error: "Not allowed" }, 403);
+  const body = await readJson(request);
+  if (!body || typeof body.key_hash !== "string" || !/^[0-9a-f]{64}$/.test(body.key_hash) || Object.keys(body).length !== 1) {
+    return json({ error: "Bad request" }, 400);
+  }
+  const { status, data } = await licenseServer(env, "/v1/activation-key", { email: user.email, product: "rcalink", key_hash: body.key_hash });
+  if (status !== 200) return json({ error: data.message || "Could not make an activation key." }, status >= 500 ? 502 : status);
+  return json({ expires_at: data.expires_at, valid_seconds: data.valid_seconds });
+}
+
+async function handleReleaseDevice(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const user = await getUser(env.DB, request);
+  if (!user) return json({ error: "Unauthorized" }, 401);
+  if (!fromDashboard(request, env)) return json({ error: "Not allowed" }, 403);
+  const body = await readJson(request);
+  if (!body || !Number.isSafeInteger(body.device_id) || body.device_id < 1 || Object.keys(body).length !== 1) {
+    return json({ error: "Bad request" }, 400);
+  }
+  const { status, data } = await licenseServer(env, "/v1/release-device", { email: user.email, device_id: body.device_id });
+  if (status !== 200) return json({ error: data.message || "Could not free this machine." }, status >= 500 ? 502 : status);
+  return json({ ok: true });
 }
 
 function expiredPage() {
@@ -165,6 +231,8 @@ export default {
     if (path === "/api/auth/verify") return handleVerify(request, env);
     if (path === "/api/auth/logout") return handleLogout(request, env);
     if (path === "/api/license/status") return handleLicenseStatus(request, env);
+    if (path === "/api/license/activation-key") return handleActivationKey(request, env);
+    if (path === "/api/license/release-device") return handleReleaseDevice(request, env);
 
     if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
 

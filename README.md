@@ -6,8 +6,8 @@ Website and customer dashboard for [Artificial Freedom](https://artificialfreedo
 
 - **Landing page:** static HTML/CSS (`index.html`, `style.css`)
 - **Login:** magic link auth via email (`login.html`)
-- **Dashboard:** shows the customer's license key to copy into RCA Link (`dashboard.html`)
-- **Backend:** Cloudflare Pages Functions (`functions/`) with D1 database
+- **Dashboard:** seats, machines, and one-time activation keys for RCA Link (`dashboard.html`, `dashboard.js`)
+- **Backend:** a Cloudflare Worker (`src/worker.js`) with static assets and a D1 database for sign-in
 
 ## Setup
 
@@ -42,16 +42,23 @@ Push to GitHub. Cloudflare Pages auto-deploys. The `functions/` directory is pic
 2. Verify your domain (`artificialfreedom.com`)
 3. Create an API key and set it as `RESEND_API_KEY`
 
-### Issuing a license
+### Licensing
 
-Insert a row into the `licenses` table for a user:
+Licenses are not kept in this site's database. They live in the license server (the `rcalink-license`
+repository), which this Worker reaches through a service binding (`LICENSES`, to `rcalink-license-portal`) plus
+the shared secret `PORTAL_SECRET`:
 
-```sql
-INSERT INTO licenses (user_id, license_key, plan, status, expires_at)
-VALUES (1, 'AF-XXXX-XXXX-XXXX', 'alpha', 'active', '2027-12-05T00:00:00Z');
+```bash
+wrangler secret put PORTAL_SECRET   # the same value as in rcalink-license-portal
 ```
 
-The customer logs in, sees their key on the dashboard, and copies it into RCA Link.
+- A customer is whoever the license admin page lists with the same e-mail address they sign in with here.
+- The dashboard shows their seats, the machines using them, and a button that makes a **one-time activation
+  key** in the browser (`public/key.js`, a copy of the license server's `web/key.js`: keep them the same). Only
+  the key's hash is sent; the key works once, on one machine, for 15 minutes, and is stored nowhere.
+- Routes: `GET /api/license/status`, `POST /api/license/activation-key`, `POST /api/license/release-device`.
+- The old `licenses` table in this site's database (the `AF-` keys) is no longer read. RCA Link never accepted
+  those keys.
 
 ## Custom domain
 

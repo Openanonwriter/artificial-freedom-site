@@ -115,6 +115,12 @@
     .instructions h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; }
     .instructions ol { padding-left: 20px; color: var(--text-dim); font-size: 0.85rem; line-height: 1.8; }
 
+    .btn-primary { background: var(--accent); border: 0; color: #fff; padding: 10px 22px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; margin-bottom: 16px; }
+    .btn-primary:hover { background: var(--accent-light); }
+    .btn-primary:disabled { opacity: 0.5; cursor: default; }
+    .notice { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); color: var(--red); padding: 12px 16px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 24px; }
+    .badge-revoked, .badge-ended { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+    #key-box { margin-bottom: 4px; }
     .loading-skeleton { background: var(--border); border-radius: 4px; height: 1.2em; width: 60%; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
@@ -147,9 +153,11 @@
       <div class="refresh-info"><span class="dot"></span>Updates every 5 min &middot; <span id="last-updated">loading</span></div>
     </div>
 
+    <p class="notice" id="notice" role="alert" hidden></p>
+
     <div class="cards">
       <div class="card">
-        <div class="card-label">Total Licenses</div>
+        <div class="card-label">Seats</div>
         <div class="card-value" id="total-count"><div class="loading-skeleton"></div></div>
       </div>
       <div class="card">
@@ -163,103 +171,51 @@
       </div>
     </div>
 
-    <div id="license-panel"></div>
+    <div class="panel" id="empty-panel" hidden>
+      <div class="empty-state">
+        <h3>No licenses yet</h3>
+        <p>Your account doesn't have any licenses assigned yet.<br>If you've requested alpha access, we'll set one up and notify you by email.</p>
+      </div>
+    </div>
 
-    <div class="instructions">
-      <h3>How to activate RCA Link</h3>
-      <ol>
-        <li>Copy a license key above</li>
-        <li>Open the RCA Link app on your machine</li>
-        <li>Go to <strong>Settings</strong> &rarr; <strong>License</strong></li>
-        <li>Paste the key and click <strong>Activate</strong></li>
-      </ol>
+    <div class="panel" id="activate-panel" hidden>
+      <h2>Activate a machine</h2>
+      <p class="panel-desc">Get a one-time key and enter it in RCA Link. Each key works once, on one machine, for 15 minutes. Reinstalling? Get a new key here.</p>
+      <button type="button" class="btn-primary" id="new-key">Get an activation key</button>
+      <div class="license-item" id="key-box" hidden>
+        <div class="license-top">
+          <span class="license-key" id="key-text"></span>
+          <div class="license-actions">
+            <span class="badge badge-active" id="key-timer"></span>
+            <button type="button" class="copy-btn" id="key-copy">Copy</button>
+          </div>
+        </div>
+        <div class="license-detail"><span class="label">This key is shown only here and is not stored anywhere. Leave this page and it is gone.</span></div>
+      </div>
+      <div class="instructions">
+        <h3>How to activate RCA Link</h3>
+        <ol>
+          <li>Click <strong>Get an activation key</strong> and copy it</li>
+          <li>Open the RCA Link app on the machine</li>
+          <li>Go to <strong>Settings</strong> &rarr; <strong>License</strong></li>
+          <li>Paste the key and click <strong>Activate</strong> within 15 minutes</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="panel" id="devices-panel" hidden>
+      <h2>Machines</h2>
+      <p class="panel-desc">Machines using a seat. Free a seat to use it on another machine.</p>
+      <div class="license-list" id="devices"></div>
+    </div>
+
+    <div class="panel" id="licenses-panel" hidden>
+      <h2>Licenses</h2>
+      <div class="license-list" id="licenses"></div>
     </div>
   </div>
 
-  <script>
-    const REFRESH_MS = 5 * 60 * 1000;
-
-    async function load() {
-      try {
-        const res = await fetch('/api/license/status');
-        if (res.status === 401) { window.location.href = '/login'; return; }
-        const data = await res.json();
-
-        document.getElementById('user-email').textContent = data.email;
-        document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();
-
-        document.getElementById('total-count').textContent = data.total;
-        document.getElementById('total-count').className = 'card-value';
-
-        document.getElementById('used-count').textContent = data.used;
-        document.getElementById('used-count').className = 'card-value' + (data.used > 0 ? ' active' : '');
-        document.getElementById('used-sub').textContent = data.total > 0 ? `${Math.round((data.used / data.total) * 100)}% of total` : '';
-
-        const available = data.total - data.used;
-        document.getElementById('available-count').textContent = available;
-        document.getElementById('available-count').className = 'card-value' + (available > 0 ? '' : ' inactive');
-
-        const panel = document.getElementById('license-panel');
-
-        if (data.licenses.length > 0) {
-          panel.innerHTML = `
-            <div class="panel">
-              <h2>License Keys</h2>
-              <p class="panel-desc">Copy a key and enter it in RCA Link to activate.</p>
-              <div class="license-list">
-                ${data.licenses.map((l, i) => {
-                  const statusLabel = l.status.charAt(0).toUpperCase() + l.status.slice(1);
-                  return `
-                  <div class="license-item">
-                    <div class="license-top">
-                      <span class="license-key">${l.license_key}</span>
-                      <div class="license-actions">
-                        <span class="badge badge-${l.status}">${statusLabel}</span>
-                        <button class="copy-btn" onclick="copyKey(this, '${l.license_key}')">Copy</button>
-                      </div>
-                    </div>
-                    <div class="license-details">
-                      <div class="license-detail">
-                        <span class="label">Machine: </span>
-                        <span class="value">${l.machine_id || 'Not activated'}</span>
-                      </div>
-                      <div class="license-detail">
-                        <span class="label">Activated: </span>
-                        <span class="value">${l.activated_at ? new Date(l.activated_at).toLocaleDateString() : '-'}</span>
-                      </div>
-                      <div class="license-detail">
-                        <span class="label">Expires: </span>
-                        <span class="value">${l.expires_at ? new Date(l.expires_at).toLocaleDateString() : 'Never'}</span>
-                      </div>
-                    </div>
-                  </div>`;
-                }).join('')}
-              </div>
-            </div>`;
-        } else {
-          panel.innerHTML = `
-            <div class="panel">
-              <div class="empty-state">
-                <h3>No licenses yet</h3>
-                <p>Your account doesn't have any licenses assigned yet.<br>If you've requested alpha access, we'll set one up and notify you by email.</p>
-              </div>
-            </div>`;
-        }
-      } catch (err) {
-        console.error('Failed to load dashboard:', err);
-      }
-    }
-
-    function copyKey(btn, key) {
-      navigator.clipboard.writeText(key).then(() => {
-        btn.textContent = 'Copied!';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
-      });
-    }
-
-    load();
-    setInterval(load, REFRESH_MS);
-  </script>
+  <script src="/key.js"></script>
+  <script src="/dashboard.js"></script>
 </body>
 </html>

@@ -13,6 +13,12 @@ binding = "DB"
 database_name = "artificialfreedom-db"
 database_id = "35542da1-8649-4abc-bd7f-480bdd4a89ff"
 
+# The license server's portal-facing Worker (the rcalink-license repository, crates/license-portal). It has no
+# address of its own: this binding is the only way to it.
+[[services]]
+binding = "LICENSES"
+service = "rcalink-license-portal"
+
 [vars]
 SITE_URL = "https://artificialfreedom.com"
 FROM_EMAIL = "login@artificialfreedom.com"
@@ -20,3 +26,4 @@ FROM_EMAIL = "login@artificialfreedom.com"
 # Set these as secrets (wrangler secret put):
 # RESEND_API_KEY - from resend.com
 # SESSION_SECRET - random 64-char hex string
+# PORTAL_SECRET - the same value as in rcalink-license-portal (openssl rand -hex 32)
