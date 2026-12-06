@@ -89,6 +89,7 @@ wrangler d1 execute artificialfreedom-db --remote --file=schema.sql   # adds the
 - The newest published release of a package is the one shown. A package nobody has released shows nothing.
 - Routes: `GET /api/downloads` (the list: package, build, files with size and SHA-256),
   `GET /api/download?package=...&file=...` (one file, checked against the customer's packages again).
-- Not run against the live site, the license server or GitHub yet: the package rules, the choice of release and
-  the refusals were checked with a local script only.
+- Tried on the live site (2026-12-06 UTC): a licensed account saw the `standard` package's six files; a download
+  matched its SHA-256; another package and `SHA256SUMS` were refused; signed out, both routes answer 401. Not
+  tried: a customer with rows in `package_grants`, and an account whose license has ended.
 
