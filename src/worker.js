@@ -270,8 +270,8 @@ async function handleAlphaRequest(request, env) {
         method: "POST",
         headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: env.FROM_EMAIL,
-          to: env.NOTIFY_EMAIL || env.FROM_EMAIL,
+          from: env.NOTIFY_FROM || env.FROM_EMAIL,
+          to: env.NOTIFY_TO || env.FROM_EMAIL,
           subject: `Alpha request: ${email}`,
           html: `<p><b>Email:</b> ${email}</p>`
             + (company ? `<p><b>Company:</b> ${company}</p>` : "")
