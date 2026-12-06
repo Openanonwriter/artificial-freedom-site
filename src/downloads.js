@@ -47,10 +47,13 @@ export function packagesFor(licenses, grants, rules, now) {
   return [...out].sort();
 }
 
-// The newest published release of a package. GitHub lists releases newest first.
+// The newest published release of a package: by the time it was published. (GitHub's own order goes
+// by the commit's date, which two releases of one commit share.)
 export function pickRelease(releases, pkg) {
   const prefix = "pkg/" + pkg + "/";
-  return (releases || []).find((r) => !r.draft && !r.prerelease && typeof r.tag_name === "string" && r.tag_name.startsWith(prefix)) || null;
+  const mine = (releases || []).filter((r) => !r.draft && !r.prerelease && typeof r.tag_name === "string" && r.tag_name.startsWith(prefix));
+  mine.sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")));
+  return mine[0] || null;
 }
 
 export function fileLabel(name) {
