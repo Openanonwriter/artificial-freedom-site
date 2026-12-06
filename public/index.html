@@ -55,7 +55,7 @@
           <span class="terminal-title">rcalink</span>
         </div>
         <div class="terminal-body">
-          <div class="line"><span class="prompt">$</span> rcalink agent --token af_3kx9...</div>
+          <div class="line"><span class="prompt">$</span> rcalink agent</div>
           <div class="line dim">Connecting to relay... connected</div>
           <div class="line dim">Collecting system report...</div>
           <div class="line"><span class="accent">Box:</span> DESKTOP-RYZ7 &middot; Windows 11 Pro 26H2</div>
@@ -73,17 +73,17 @@
   <section id="product" class="section">
     <div class="container">
       <h2>How RCA Link works</h2>
-      <p class="section-sub">Three pieces. One diagnosis. Nothing left behind.</p>
+      <p class="section-sub">Four steps. One diagnosis. Nothing left behind.</p>
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
           <h3>Mint a token</h3>
-          <p>From the live window or your AI chat, create a one-time token. It generates the exact command for your RMM&mdash;Windows, Linux, or macOS.</p>
+          <p>From the live window, create a one-time agent command. It generates the exact line for your RMM&mdash;Windows or Linux. Only you create tokens; the AI never sees them.</p>
         </div>
         <div class="step">
           <div class="step-num">2</div>
           <h3>Run on the box</h3>
-          <p>Your RMM drops a single binary and runs it as SYSTEM or root. The agent dials out to your relay&mdash;no inbound ports, no install, no persistence.</p>
+          <p>Your RMM drops a single binary and runs it as SYSTEM or root. The agent dials out to your relay through Tailscale&mdash;no inbound ports, no install, no persistence. You admit each box before it can be touched.</p>
         </div>
         <div class="step">
           <div class="step-num">3</div>
@@ -160,8 +160,8 @@
           <p>Agents dial out. No inbound port is ever opened on the box being diagnosed.</p>
         </div>
         <div class="sec-item">
-          <h3>Double encryption</h3>
-          <p>TLS to your Tailscale Funnel certificate, plus Noise protocol with a one-time PSK. Mutual auth, forward secrecy.</p>
+          <h3>Encrypted over Tailscale</h3>
+          <p>Agents connect through your Tailscale Funnel&mdash;TLS to your real *.ts.net certificate, plus a Noise protocol layer with a one-time PSK. Mutual auth, forward secrecy, no open ports.</p>
         </div>
         <div class="sec-item">
           <h3>One-time tokens</h3>
