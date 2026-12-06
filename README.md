@@ -55,7 +55,8 @@ wrangler secret put PORTAL_SECRET   # the same value as in rcalink-license-porta
 - A customer is whoever the license admin page lists with the same e-mail address they sign in with here.
 - The dashboard shows their seats, the machines using them, and a button that makes a **one-time activation
   key** in the browser (`public/key.js`, a copy of the license server's `web/key.js`: keep them the same). Only
-  the key's hash is sent; the key works once, on one machine, for 15 minutes, and is stored nowhere.
+  the key's hash is sent; the key works once, on one machine, for a limited time (30 minutes; set in the license server's
+  `crates/license-portal/wrangler.toml`, and this dashboard shows whatever it is), and is stored nowhere.
 - Routes: `GET /api/license/status`, `POST /api/license/activation-key`, `POST /api/license/release-device`.
 - The old `licenses` table in this site's database (the `AF-` keys) is no longer read. RCA Link never accepted
   those keys.

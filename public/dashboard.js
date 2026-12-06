@@ -73,6 +73,10 @@
     $("available-count").textContent = available;
     $("available-count").className = "card-value" + (available > 0 ? "" : " inactive");
 
+    // How long a key lasts is decided by the license server, not written here.
+    if (data.key_valid_seconds) {
+      for (const span of document.querySelectorAll(".key-minutes")) span.textContent = Math.round(data.key_valid_seconds / 60);
+    }
     const licenses = data.licenses || [], devices = data.devices || [];
     const now = data.now || Date.now() / 1000;
     const usable = licenses.some((l) => l.status === "active" && (l.expires_at === null || l.expires_at > now));
