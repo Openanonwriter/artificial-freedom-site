@@ -61,6 +61,56 @@ wrangler secret put PORTAL_SECRET   # the same value as in rcalink-license-porta
 - The old `licenses` table in this site's database (the `AF-` keys) is no longer read. RCA Link never accepted
   those keys.
 
+## Standalone tools
+
+Every tool is one file, runs on Windows and Linux, and writes a text or JSON
+report. Built for RMM deployment: drop it on a box, get a report back.
+
+### HuntFacts
+
+Read-only threat-hunt snapshot: autoruns, services, scheduled tasks, users,
+network and LOLDrivers hash check in a single portable exe.
+
+The closest alternatives are KAPE (Kroll, free but needs YAML targets
+configured) and Velociraptor (AGPL, needs a server to build a collector).
+Sysinternals Autoruns CLI covers only autoruns. None of them combine all of
+these checks in one portable binary with text/JSON output — KAPE and
+Velociraptor are frameworks that need setup, not something you drop on a box
+via RMM and get a report back.
+
+### DiskHealthFacts
+
+Disk health via SMART and NVMe data, using CrystalDiskInfo's rules. Reports a
+Good / Caution / Bad verdict with the reason spelled out.
+
+smartctl (smartmontools, GPL) is the standard CLI but gives raw SMART data with
+no health verdict. CrystalDiskInfo gives Good / Caution / Bad verdicts but is
+GUI only — no CLI, cannot be scripted or deployed via RMM. DiskHealthFacts is
+the only tool that combines CrystalDiskInfo's actual health rules with
+scriptable CLI output in a single cross-platform binary.
+
+### DiskSizeFacts
+
+Per-disk total / used / free space and the largest files. On NTFS it reads the
+Master File Table directly instead of walking folders.
+
+WizTree is the closest (also reads NTFS MFT for speed), but it is GUI-first,
+Windows-only, and its licence prohibits free commercial use — a problem for
+MSPs. ncdu and dust are Linux-only CLI tools with no MFT support. DiskSizeFacts
+is the only MFT-based CLI disk analyser that works cross-platform in one file.
+
+### MinidumpFacts
+
+Crash dump analysis: why a Windows machine blue-screened or a program crashed,
+read from minidump files. Identifies the bugcheck, faulting driver, and stack
+trace — no debugger, no symbol server, no WinDbg expertise needed.
+
+BlueScreenView (NirSoft) is the go-to lightweight viewer but is GUI only, has
+no stack traces, and cannot easily be pointed at arbitrary dump files. WinDbg
+does full analysis but needs symbol server setup and significant expertise.
+MinidumpFacts is the only tool that does full dump analysis in a single
+portable binary without external dependencies.
+
 ## Custom domain
 
 In Cloudflare Pages > your project > Custom domains, add `artificialfreedom.com` and `www.artificialfreedom.com`.
