@@ -143,6 +143,7 @@ body {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
 .shot figcaption { margin-top: 14px; text-align: center; color: var(--text-dim); font-size: 0.9rem; }
+.shot figcaption strong { color: var(--text); font-weight: 600; }
 
 /* Sections */
 .section { padding: 100px 0; }
