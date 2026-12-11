@@ -39,4 +39,4 @@ PACKAGE_RULES = '{"rcalink": {"*": "standard"}}'
 # SESSION_SECRET - random 64-char hex string
 # PORTAL_SECRET - the same value as in rcalink-license-portal (openssl rand -hex 32)
 # NOTIFY_EMAIL - where alpha request notifications go (your inbox)
-# GITHUB_RELEASES_TOKEN - fine-grained GitHub token, read-only Contents on the RCA Link repository only
+# GITHUB_RELEASES_TOKEN - fine-grained GitHub token, read-only Contents on the RCALink repository only
