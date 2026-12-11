@@ -21,6 +21,7 @@
         Artificial Freedom
       </a>
       <div class="nav-links">
+        <a href="#facts">Why RCALink</a>
         <a href="#product">Product</a>
         <a href="#features">Features</a>
         <a href="#security">Security</a>
@@ -66,6 +67,56 @@
           <div class="line dim">AI assessment recorded. Report saved.</div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="facts" class="section">
+    <div class="container">
+      <h2>Fast in. Encrypted throughout. Gone when you're done.</h2>
+      <p class="section-sub">The numbers your team and your clients' security people will ask about.</p>
+      <div class="facts-grid">
+        <div class="fact">
+          <div class="fact-num">8 s</div>
+          <h3>Full Windows health report</h3>
+          <p>Activation, updates, Defender, disks, crashes and 30 days of event history, collected in 8.2 seconds on our test PC.</p>
+        </div>
+        <div class="fact">
+          <div class="fact-num">9 s</div>
+          <h3>100 MB of evidence, pulled</h3>
+          <p>26 event-log files brought back over the internet: 100.8 MB sent as 11.4 MB, every file SHA-256 verified.</p>
+        </div>
+        <div class="fact">
+          <div class="fact-num">1 file</div>
+          <h3>Under 4 MB. No install.</h3>
+          <p>One program your RMM drops and runs. No installer, no service, no reboot, no agent to patch later.</p>
+        </div>
+        <div class="fact">
+          <div class="fact-num">0</div>
+          <h3>Inbound ports. Files left behind.</h3>
+          <p>The box dials out. When the session ends the agent deletes its temp folder and its own program.</p>
+        </div>
+        <div class="fact">
+          <div class="fact-num">2 layers</div>
+          <h3>Encryption on every link</h3>
+          <p>TLS 1.3 outside. Inside it, Noise with X25519 and ChaCha20-Poly1305, the handshake family WireGuard uses. Mutual authentication and forward secrecy.</p>
+        </div>
+        <div class="fact">
+          <div class="fact-num">15 min</div>
+          <h3>One-time tokens</h3>
+          <p>A token works once and expires in 15 minutes. A copied token cannot pose as your relay, and a used one is refused.</p>
+        </div>
+        <div class="fact">
+          <div class="fact-num">Read-only</div>
+          <h3>Until you say otherwise</h3>
+          <p>Every session starts read-only. Fixed rules, not the AI, decide what counts as a change, and each change waits for your approval.</p>
+        </div>
+        <div class="fact">
+          <div class="fact-num">125</div>
+          <h3>Boxes in one window</h3>
+          <p>Tested with 125 agents connected at once. Ask one question of every box and compare the answers side by side.</p>
+        </div>
+      </div>
+      <p class="facts-note">Timings measured on our own test machines and network; yours will vary.</p>
     </div>
   </section>
 
@@ -174,8 +225,8 @@
           <p>Agents dial out. No inbound port is ever opened on the box being diagnosed.</p>
         </div>
         <div class="sec-item">
-          <h3>Encrypted over Tailscale</h3>
-          <p>Agents connect through your Tailscale Funnel&mdash;TLS to your real *.ts.net certificate, plus a Noise protocol layer with a one-time PSK. Mutual auth, forward secrecy, no open ports.</p>
+          <h3>Encrypted twice</h3>
+          <p>TLS 1.3 to your real *.ts.net certificate through Tailscale Funnel. Inside it, Noise NKpsk0 with X25519, ChaCha20-Poly1305 and BLAKE2s, keyed by a 32-byte one-time secret. Mutual authentication and forward secrecy.</p>
         </div>
         <div class="sec-item">
           <h3>One-time tokens</h3>
@@ -186,12 +237,24 @@
           <p>The agent removes its temp folder and its own binary when the session ends. Nothing is installed on the box.</p>
         </div>
         <div class="sec-item">
-          <h3>Full audit trail</h3>
-          <p>Every tool call, every script, every file transfer is logged on both sides. The technician watches it happen in real time.</p>
+          <h3>Audit trail that shows edits</h3>
+          <p>Every tool call, script and file transfer is logged on both sides. Each line carries the SHA-256 of the one before it, so a changed or removed line breaks the chain, and one command verifies a log.</p>
         </div>
         <div class="sec-item">
           <h3>Technician in control</h3>
           <p>Only the technician ends a box session. Scripts that change things are shown for approval. The AI reads; you decide.</p>
+        </div>
+        <div class="sec-item">
+          <h3>Read-only by default</h3>
+          <p>Every session starts read-only on the box. What counts as a read, a change or a danger is decided by fixed rules in the program, never by the AI or by anything a box wrote.</p>
+        </div>
+        <div class="sec-item">
+          <h3>Keys sealed in the TPM</h3>
+          <p>On Linux operator machines with a TPM 2.0, the relay's key and live tokens are sealed under a key only that machine's TPM opens. Copied elsewhere, they open nothing.</p>
+        </div>
+        <div class="sec-item">
+          <h3>No shell injection by design</h3>
+          <p>Tool arguments never become script text: JSON in an environment variable on Windows, plain argument lists on Linux. Paths sent by a box are sanitised before anything is written.</p>
         </div>
       </div>
     </div>
