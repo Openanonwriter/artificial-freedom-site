@@ -2,6 +2,11 @@ name = "artificialfreedom"
 main = "src/worker.js"
 compatibility_date = "2024-12-01"
 
+# Needed by `wrangler preview`, which Cloudflare runs for every branch other than main. Left empty on purpose:
+# a preview serves the static pages only. Do not copy the database or the LICENSES binding in here, or
+# previews would work on production data.
+previews = { }
+
 [assets]
 directory = "./public"
 html_handling = "drop-trailing-slash"
