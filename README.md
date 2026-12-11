@@ -1,12 +1,12 @@
 # Artificial Freedom - Company Website
 
-Website and customer dashboard for [Artificial Freedom](https://artificialfreedom.com), home of **RCA Link**.
+Website and customer dashboard for [Artificial Freedom](https://artificialfreedom.com), home of **RCALink**.
 
 ## Architecture
 
 - **Landing page:** static HTML/CSS (`index.html`, `style.css`)
 - **Login:** magic link auth via email (`login.html`)
-- **Dashboard:** seats, machines, and one-time activation keys for RCA Link (`dashboard.html`, `dashboard.js`)
+- **Dashboard:** seats, machines, and one-time activation keys for RCALink (`dashboard.html`, `dashboard.js`)
 - **Backend:** a Cloudflare Worker (`src/worker.js`) with static assets and a D1 database for sign-in
 
 ## Setup
@@ -58,7 +58,7 @@ wrangler secret put PORTAL_SECRET   # the same value as in rcalink-license-porta
   the key's hash is sent; the key works once, on one machine, for a limited time (30 minutes; set in the license server's
   `crates/license-portal/wrangler.toml`, and this dashboard shows whatever it is), and is stored nowhere.
 - Routes: `GET /api/license/status`, `POST /api/license/activation-key`, `POST /api/license/release-device`.
-- The old `licenses` table in this site's database (the `AF-` keys) is no longer read. RCA Link never accepted
+- The old `licenses` table in this site's database (the `AF-` keys) is no longer read. RCALink never accepted
   those keys.
 
 ## Custom domain
@@ -68,13 +68,13 @@ In Cloudflare Pages > your project > Custom domains, add `artificialfreedom.com`
 ### Downloads
 
 Signed-in customers with a license that is active and has not ended get a **Downloads** panel next to their
-activation keys (`src/downloads.js`). The files are GitHub releases of the private RCA Link repository, made by
+activation keys (`src/downloads.js`). The files are GitHub releases of the private RCALink repository, made by
 its build workflow only when a build is released as a package (tag `pkg/<package>/<build>`): this Worker reads
 them with a read-only token and streams a file to the customer. Nothing is public, and no GitHub address or
 token reaches the browser.
 
 ```bash
-wrangler secret put GITHUB_RELEASES_TOKEN   # fine-grained token: read-only Contents on the RCA Link repository only
+wrangler secret put GITHUB_RELEASES_TOKEN   # fine-grained token: read-only Contents on the RCALink repository only
 wrangler d1 execute artificialfreedom-db --remote --file=schema.sql   # adds the package_grants table
 ```
 

@@ -91,7 +91,7 @@
       const ended = l.expires_at !== null && l.expires_at <= now;
       const status = ended && l.status === "active" ? "ended" : l.status;
       const item = el("div", "license-item"), top = el("div", "license-top"), details = el("div", "license-details");
-      top.append(el("span", "value", "RCA Link · " + l.plan), el("span", "badge badge-" + status, status));
+      top.append(el("span", "value", "RCALink · " + l.plan), el("span", "badge badge-" + status, status));
       const inUse = devices.filter((d) => d.license_id === l.id).length;
       details.append(detail("Seats", inUse + " of " + l.max_devices + " used"), detail("Expires", l.expires_at === null ? "Never" : day(l.expires_at)));
       item.append(top, details);
@@ -105,7 +105,7 @@
       const free = el("button", "copy-btn", "Free this seat");
       free.type = "button";
       free.addEventListener("click", async () => {
-        if (!confirm("Free the seat used by \"" + (d.device_label || "this machine") + "\"? RCA Link on that machine stops being licensed.")) return;
+        if (!confirm("Free the seat used by \"" + (d.device_label || "this machine") + "\"? RCALink on that machine stops being licensed.")) return;
         try { await post("/api/license/release-device", { device_id: d.id }); notice(""); await load(); } catch (e) { notice(e.message); }
       });
       top.append(el("span", "value", d.device_label || "Unnamed machine"), free);
@@ -126,7 +126,7 @@
     list.replaceChildren();
     for (const p of packages) {
       const head = el("div", "license-item"), top = el("div", "license-top");
-      top.append(el("span", "value", "RCA Link · " + p.package), el("span", "badge badge-active", "build " + p.build));
+      top.append(el("span", "value", "RCALink · " + p.package), el("span", "badge badge-active", "build " + p.build));
       head.append(top);
       list.append(head);
       for (const f of p.files) {

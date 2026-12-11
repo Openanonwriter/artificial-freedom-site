@@ -1,6 +1,6 @@
 // Downloads in the customer dashboard.
 //
-// The programs are GitHub releases of the (private) RCA Link repository, made by its build workflow
+// The programs are GitHub releases of the (private) RCALink repository, made by its build workflow
 // when a build is released as a package: tag `pkg/<package>/<build>`. This Worker reads them with a
 // read-only token (GITHUB_RELEASES_TOKEN) and hands a file to a signed-in customer only when that
 // customer may have the package it belongs to. Nothing is public and no link to GitHub leaves here.
@@ -71,8 +71,8 @@ export function fileAbout(name) {
   const z = /-(linux|windows)-(x64|arm64)\.zip$/.exec(name);
   if (!z) return null;
   return z[1] === "linux"
-    ? "The RCA Link app for Linux with its installer (unzip, then: sh install.sh), and the agent programs for Windows and Linux boxes."
-    : "The RCA Link app for Windows (unzip, then start rcalink-view.exe), and the agent programs for Windows and Linux boxes.";
+    ? "The RCALink app for Linux with its installer (unzip, then: sh install.sh), and the agent programs for Windows and Linux boxes."
+    : "The RCALink app for Windows (unzip, then start rcalink-view.exe), and the agent programs for Windows and Linux boxes.";
 }
 
 // "<64 hex>  <name>" lines, as sha256sum writes them.
